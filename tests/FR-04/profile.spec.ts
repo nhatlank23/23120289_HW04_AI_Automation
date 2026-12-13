@@ -57,8 +57,10 @@ async function submitAndReload(page: Page) {
   })
   const [message] = await Promise.all([dialogHandled, profile(page).submit.click()])
   test.info().annotations.push({ type: 'Profile dialog', description: message })
+  // Firefox and WebKit can emit a bodyless 304 before the effective cached 200.
+  // Keep HTTP errors visible and validate the actual profile JSON after reload.
   const [response] = await Promise.all([
-    page.waitForResponse(r => r.request().method() === 'GET' &&
+    page.waitForResponse(r => r.status() !== 304 && r.request().method() === 'GET' &&
       new URL(r.url()).pathname === '/api/users/me'),
     page.reload(),
   ])
