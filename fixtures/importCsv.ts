@@ -1,5 +1,5 @@
 import { test as base, expect } from '@playwright/test'
-import { appendFileSync, mkdirSync, unlinkSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import { isDeepStrictEqual } from 'node:util'
 import { api, catalog, delta, owned, prepare, type Batch, type Product, type ImportCase } from '../helpers/importCsv'
 import { loginAdmin } from '../helpers/auth'
@@ -20,9 +20,16 @@ async function stableCatalog() {
   return last
 }
 
-export const test = base.extend<{ item: ImportCase; session: Session }>({
-  item: [undefined as unknown as ImportCase, { option: true }],
+export const test = base.extend<{ item: ImportCase | undefined; session: Session }>({
+  item: [undefined, { option: true }],
   session: async ({ page, browserName, item }, use, info) => {
+    if (!item) throw Error('Missing FR-16 case')
+    if (existsSync(lock)) {
+      const reason = 'BLOCKED: unresolved catalog cleanup or active import. Inspect ' + lock
+      info.annotations.push({ type: 'BLOCKED', description: reason })
+      info.skip(true, reason)
+      return
+    }
     const batch = prepare(item, browserName)
     const url = info.project.metadata.adminURL
     if (new URL(url).origin !== 'http://localhost:5174') throw Error('Expected local HW04 Admin')
@@ -62,8 +69,15 @@ export const test = base.extend<{ item: ImportCase; session: Session }>({
       await use({ batch, before, read })
     } finally {
       // Teardown runs in the fixture's own teardown phase even on assertion failure.
+      // A failed network request might already have reached the server.
+      // Never assume an unchanged snapshot means a pending import has finished.
+      if (pending) {
+        await read()
+        await expect.poll(() => pending, {
+          timeout: 5000, message: 'Import completion uncertain. Inspect ' + lock,
+        }).toBe(0)
+      }
       const after = await read()
-      if (pending) throw Error('Import completion uncertain. Inspect ' + lock)
       const additions = owned(before, after, batch)
       for (const candidate of additions) {
         const fresh = owned(before, await catalog(), batch).find(p => p.id === candidate.id)
