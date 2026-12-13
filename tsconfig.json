@@ -1,0 +1,7 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "module": "Node16", "strict": true,
+    "resolveJsonModule": true, "noEmit": true
+  },
+  "include": ["playwright.config.ts", "tests", "fixtures", "helpers"]
+}

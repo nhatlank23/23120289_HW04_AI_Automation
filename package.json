@@ -1,0 +1,22 @@
+{
+  "name": "23120289-hw04-ai-automation",
+  "private": true,
+  "version": "0.1.0",
+  "devDependencies": {
+    "@playwright/test": "1.64.1",
+    "@types/node": "^22.20.5",
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "smoke": "node run.cjs smoke",
+    "test": "node run.cjs all",
+    "test:all": "node run.cjs all",
+    "test:fr-04": "node run.cjs FR-04",
+    "test:fr-07": "node run.cjs FR-07",
+    "test:fr-16": "node run.cjs FR-16",
+    "test:chromium": "node run.cjs all chromium",
+    "test:firefox": "node run.cjs all firefox",
+    "test:webkit": "node run.cjs all webkit"
+  }
+}
