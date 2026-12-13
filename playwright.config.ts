@@ -4,7 +4,9 @@ import { existsSync } from 'node:fs'
 if (existsSync('.env')) process.loadEnvFile('.env')
 const feature = process.env.HW_FEATURE ?? 'smoke'
 const browser = process.env.HW_BROWSER ?? 'combined'
-const started = new Date().toISOString()
+// Workers must share the reporter timestamp, including replacement workers after failures.
+const started = process.env.HW_RUN_STARTED ?? new Date().toISOString()
+process.env.HW_RUN_STARTED = started
 const run = [feature, browser, started.replace(/:/g, '-')].join('/')
 
 export default defineConfig({

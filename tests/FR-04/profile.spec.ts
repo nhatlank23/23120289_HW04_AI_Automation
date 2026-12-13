@@ -34,6 +34,13 @@ async function openProfile(page: Page, account: { email: string; password: strin
   return fields
 }
 
+// Record the user-visible form while excluding the temporary email from screenshots.
+async function captureForm(page: Page, name: string) {
+  const form = page.locator('form')
+  const body = await form.screenshot({ mask: [profile(page).email], maskColor: '#333333' })
+  await test.info().attach(name, { body, contentType: 'image/png' })
+}
+
 async function submitAndReload(page: Page) {
   // Client validation can end in an alert without sending any PUT.
   let updateStatus: number | undefined
@@ -101,18 +108,27 @@ for (const item of cases) {
     }
     for (const key of keys) await expect(fields[key]).toHaveValue(submitted[key])
 
+    await captureForm(page, item.id + '-before')
     const { saved, message, updateStatus } = await submitAndReload(page)
     const { id, role, email } = account
     expect.soft(saved).toMatchObject({ id, role, email, ...after })
     await expect(fields.email).toHaveValue(email)
     await expect(fields.email).not.toBeEditable()
+    await captureForm(page, item.id + '-reload')
+    test.info().annotations.push({
+      type: 'Profile update',
+      description: 'PUT ' + (updateStatus ?? 'no response') + ' | reload phone ' + saved.phone,
+    })
     if (expected.outcome === 'reject') {
       // A network failure can leave the baseline unchanged without validating anything.
       const rejected = /số điện thoại.*không hợp lệ/i.test(message) ||
         updateStatus === 400 || updateStatus === 422
       expect.soft(rejected, 'Expected phone validation, received: ' + message).toBe(true)
-      await expect.soft(fields.phone).not.toHaveValue(submitted.phone)
+      expect.soft(saved.phone).not.toBe(submitted.phone)
     }
-    for (const key of keys) await expect.soft(fields[key]).toHaveValue(after[key])
+    // Run independent UI assertions concurrently, keeping every mismatch in the report.
+    const checks = keys.map(key => expect.soft(fields[key], key + ' after reload').toHaveValue(after[key]))
+    if (expected.outcome === 'reject') checks.push(expect.soft(fields.phone).not.toHaveValue(submitted.phone))
+    await Promise.all(checks)
   })
 }
