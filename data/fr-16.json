@@ -1,0 +1,347 @@
+{
+  "feature": "FR-16",
+  "header": [
+    "name",
+    "price",
+    "description",
+    "imageUrl",
+    "category_id"
+  ],
+  "encoding": "UTF-8",
+  "bom": false,
+  "lineEnding": "CRLF",
+  "placeholder": "{{RUN}}",
+  "categories": {
+    "1": "Điện thoại",
+    "3": "Phụ kiện"
+  },
+  "cases": [
+    {
+      "id": "FR16-UI-01",
+      "title": "Một sản phẩm tiếng Việt, giá 1",
+      "fixture": "csv/01-single.csv",
+      "hw02": [
+        "TC_FR16_01",
+        "TC_BVA_FR16_10",
+        "TC_FR16_31"
+      ],
+      "hw06": [
+        "FR16-001",
+        "FR16-003",
+        "FR16-005"
+      ],
+      "inputRows": 1,
+      "expected": {
+        "outcome": "import",
+        "inserted": 1,
+        "errorScope": "none",
+        "reason": null,
+        "errorLines": [],
+        "invalidRows": 0,
+        "rollback": false,
+        "products": [
+          {
+            "name": "HW04-{{RUN}}-1 Điện thoại thử",
+            "price": 1,
+            "description": "HW04-{{RUN}}-1 Mẫu thử",
+            "imageUrl": "https://example.test/HW04-{{RUN}}-1.png",
+            "category_id": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR16-UI-02",
+      "title": "Hai sản phẩm hợp lệ",
+      "fixture": "csv/02-multiple.csv",
+      "hw02": [
+        "TC_FR16_01"
+      ],
+      "hw06": [
+        "FR16-002"
+      ],
+      "inputRows": 2,
+      "expected": {
+        "outcome": "import",
+        "inserted": 2,
+        "errorScope": "none",
+        "reason": null,
+        "errorLines": [],
+        "invalidRows": 0,
+        "rollback": false,
+        "products": [
+          {
+            "name": "HW04-{{RUN}}-1 Điện thoại thử",
+            "price": 100000,
+            "description": "HW04-{{RUN}}-1 Mẫu thử",
+            "imageUrl": "https://example.test/HW04-{{RUN}}-1.png",
+            "category_id": 1
+          },
+          {
+            "name": "HW04-{{RUN}}-2 Điện thoại thử",
+            "price": 250000,
+            "description": "HW04-{{RUN}}-2 Mẫu thứ hai",
+            "imageUrl": "https://example.test/HW04-{{RUN}}-2.png",
+            "category_id": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR16-UI-03",
+      "title": "Mô tả có dấu phẩy trong nháy kép",
+      "fixture": "csv/03-quoted-comma.csv",
+      "hw02": [
+        "TC_FR16_02"
+      ],
+      "hw06": [
+        "FR16-004"
+      ],
+      "inputRows": 1,
+      "expected": {
+        "outcome": "import",
+        "inserted": 1,
+        "errorScope": "none",
+        "reason": null,
+        "errorLines": [],
+        "invalidRows": 0,
+        "rollback": false,
+        "products": [
+          {
+            "name": "HW04-{{RUN}}-1 Điện thoại thử",
+            "price": 100000,
+            "description": "HW04-{{RUN}}-1 Xanh, đỏ",
+            "imageUrl": "https://example.test/HW04-{{RUN}}-1.png",
+            "category_id": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR16-UI-04",
+      "title": "Giá 0",
+      "fixture": "csv/04-zero.csv",
+      "hw02": [
+        "TC_FR16_13",
+        "TC_BVA_FR16_07"
+      ],
+      "hw06": [
+        "FR16-007"
+      ],
+      "inputRows": 1,
+      "expected": {
+        "outcome": "reject",
+        "inserted": 0,
+        "errorScope": "row",
+        "reason": "price",
+        "errorLines": [
+          2
+        ],
+        "invalidRows": 1,
+        "rollback": false,
+        "products": []
+      }
+    },
+    {
+      "id": "FR16-UI-05",
+      "title": "Giá âm −1",
+      "fixture": "csv/05-negative.csv",
+      "hw02": [
+        "TC_FR16_14",
+        "TC_BVA_FR16_06"
+      ],
+      "hw06": [
+        "FR16-008"
+      ],
+      "inputRows": 1,
+      "expected": {
+        "outcome": "reject",
+        "inserted": 0,
+        "errorScope": "row",
+        "reason": "price",
+        "errorLines": [
+          2
+        ],
+        "invalidRows": 1,
+        "rollback": false,
+        "products": []
+      }
+    },
+    {
+      "id": "FR16-UI-06",
+      "title": "Giá abc",
+      "fixture": "csv/06-text-price.csv",
+      "hw02": [
+        "TC_FR16_15"
+      ],
+      "hw06": [
+        "FR16-019"
+      ],
+      "inputRows": 1,
+      "expected": {
+        "outcome": "reject",
+        "inserted": 0,
+        "errorScope": "row",
+        "reason": "price",
+        "errorLines": [
+          2
+        ],
+        "invalidRows": 1,
+        "rollback": false,
+        "products": []
+      }
+    },
+    {
+      "id": "FR16-UI-07",
+      "title": "Thiếu tên",
+      "fixture": "csv/07-no-name.csv",
+      "hw02": [
+        "TC_FR16_23",
+        "TC_BVA_FR16_01"
+      ],
+      "hw06": [
+        "FR16-006"
+      ],
+      "inputRows": 1,
+      "expected": {
+        "outcome": "reject",
+        "inserted": 0,
+        "errorScope": "row",
+        "reason": "name",
+        "errorLines": [
+          2
+        ],
+        "invalidRows": 1,
+        "rollback": false,
+        "products": []
+      }
+    },
+    {
+      "id": "FR16-UI-08",
+      "title": "Header Name thay cho name",
+      "fixture": "csv/08-header.csv",
+      "hw02": [
+        "TC_FR16_09"
+      ],
+      "hw06": [],
+      "inputRows": 1,
+      "expected": {
+        "outcome": "reject",
+        "inserted": 0,
+        "errorScope": "file",
+        "reason": "header",
+        "errorLines": [
+          1
+        ],
+        "invalidRows": null,
+        "rollback": false,
+        "products": []
+      }
+    },
+    {
+      "id": "FR16-UI-09",
+      "title": "Nội dung CSV nhưng đuôi .txt",
+      "fixture": "csv/09-extension.txt",
+      "hw02": [
+        "TC_FR16_03"
+      ],
+      "hw06": [],
+      "inputRows": 1,
+      "expected": {
+        "outcome": "reject",
+        "inserted": 0,
+        "errorScope": "file",
+        "reason": "extension",
+        "errorLines": [],
+        "invalidRows": null,
+        "rollback": false,
+        "products": []
+      }
+    },
+    {
+      "id": "FR16-UI-10",
+      "title": "File CSV 0 byte",
+      "fixture": "csv/10-empty.csv",
+      "hw02": [
+        "TC_FR16_41"
+      ],
+      "hw06": [],
+      "inputRows": 0,
+      "expected": {
+        "outcome": "reject",
+        "inserted": 0,
+        "errorScope": "file",
+        "reason": "missingHeader",
+        "errorLines": [],
+        "invalidRows": null,
+        "rollback": false,
+        "products": []
+      }
+    },
+    {
+      "id": "FR16-UI-11",
+      "title": "Hợp lệ rồi thiếu tên",
+      "fixture": "csv/11-bad-last.csv",
+      "hw02": [
+        "TC_FR16_18",
+        "TC_FR16_25"
+      ],
+      "hw06": [
+        "FR16-009"
+      ],
+      "inputRows": 2,
+      "expected": {
+        "outcome": "reject",
+        "inserted": 0,
+        "errorScope": "row",
+        "reason": "name",
+        "errorLines": [
+          3
+        ],
+        "invalidRows": 1,
+        "rollback": true,
+        "products": []
+      }
+    },
+    {
+      "id": "FR16-UI-12",
+      "title": "Thiếu tên rồi hợp lệ",
+      "fixture": "csv/12-bad-first.csv",
+      "hw02": [
+        "TC_FR16_17",
+        "TC_FR16_25"
+      ],
+      "hw06": [
+        "FR16-010"
+      ],
+      "inputRows": 2,
+      "expected": {
+        "outcome": "reject",
+        "inserted": 0,
+        "errorScope": "row",
+        "reason": "name",
+        "errorLines": [
+          2
+        ],
+        "invalidRows": 1,
+        "rollback": true,
+        "products": []
+      }
+    }
+  ],
+  "exploratory": [
+    {
+      "fixture": "csv/probe-category.csv",
+      "category_id": 999999,
+      "hw02": [
+        "TC_FR16_38",
+        "TC_BVA_FR16_14"
+      ],
+      "hw06": [
+        "FR16-022"
+      ],
+      "scored": false,
+      "observe": "preview, category_id in request, report, stored category and catalog delta"
+    }
+  ]
+}

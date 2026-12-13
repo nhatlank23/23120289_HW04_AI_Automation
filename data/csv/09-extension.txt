@@ -1,0 +1,2 @@
+name,price,description,imageUrl,category_id
+HW04-{{RUN}}-1 Điện thoại thử,100000,HW04-{{RUN}}-1 Mẫu thử,https://example.test/HW04-{{RUN}}-1.png,1
