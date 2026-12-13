@@ -50,6 +50,7 @@ async function upload(page: Page, item: ImportCase, batch: Batch) {
     await button.click()
     await expect.soft(result, 'Import report').toBeVisible({ timeout: 10000 })
   }
+  await test.info().attach('Import result', { body: await panel.screenshot(), contentType: 'image/png' })
   const messages = await panel.locator('li').allTextContents()
   const summary = (await result.allTextContents()).join(' ')
   const { expected } = item
@@ -102,11 +103,23 @@ for (const item of cases) {
       await test.step('Preview and submit via Admin UI', () => upload(page, item, batch))
       const after = await read()
       const { original, added } = delta(before, after)
+      // The image's alt text also names its cell. Match only the visible product name.
+      const nameCell = (name: string) => page.locator('tbody td').and(page.getByText(name, { exact: true }))
+      const imported = added.filter(p => p.name?.includes(batch.run))
       await test.info().attach('Catalog delta before cleanup', {
         body: JSON.stringify({ run: batch.run, beforeIds: before.map(p => p.id),
-          newIds: added.map(p => p.id), originalCount: original.length }),
+          newIds: added.map(p => p.id), originalCount: original.length,
+          imported: imported.map(({ id, name, price, description, imageUrl, category_id }) =>
+            ({ id, name, price, description, imageUrl, category_id })) }),
         contentType: 'application/json',
       })
+      for (const p of imported) {
+        const tr = nameCell(p.name).locator('..')
+        await expect.soft(tr, 'Imported row in Admin list').toHaveCount(1)
+        if (await tr.count() === 1) {
+          await test.info().attach('Persisted row ' + p.id, { body: await tr.screenshot(), contentType: 'image/png' })
+        }
+      }
       if (item.expected.outcome === 'reject') {
         const requirement = item.expected.rollback
           ? 'Atomicity: no valid sibling may persist when another row fails'
@@ -119,7 +132,7 @@ for (const item of cases) {
         const matches = added.filter(p => p.name === product.name)
         expect.soft(matches, 'Unique imported name').toHaveLength(1)
         expect.soft(matches[0], 'Persisted CSV fields').toMatchObject(product)
-        await expect.soft(page.getByRole('cell', { name: product.name, exact: true }),
+        await expect.soft(nameCell(product.name),
           'Admin product list').toHaveCount(1)
       }
     })
