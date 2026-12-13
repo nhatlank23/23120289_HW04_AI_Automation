@@ -54,28 +54,38 @@ async function snapshot(page: Page) {
     Array.from(tr.querySelectorAll('td'), cell => cell.textContent?.trim())))
 }
 
-export async function add(page: Page, key: string, quantity: number, once = false) {
+const addButton = (page: Page) => page.getByRole('button', { name: 'Thêm vào giỏ hàng', exact: true })
+const feedback = (page: Page) => page.getByText('Đã thêm', { exact: true })
+  .or(page.getByRole('status')).or(cartLink(page).locator('span')).first()
+
+// Scored actions always use exactly one click, even when the first click is lost.
+export async function addOnce(page: Page, key: string, quantity: number, checkFeedback: boolean) {
+  await detail(page, key, quantity)
+  await addButton(page).click()
+  if (checkFeedback) {
+    await expect.soft(feedback(page), 'First click must give visual feedback').toBeVisible({ timeout: 1800 })
+    await test.info().attach('Detail after one click', {
+      body: await page.getByRole('main').screenshot(), contentType: 'image/png',
+    })
+  }
+  await showCart(page)
+  test.info().annotations.push({ type: 'After one click', description: JSON.stringify(await snapshot(page)) })
+}
+
+async function seedItem(page: Page, key: string, quantity: number) {
   const before = await snapshot(page)
   await detail(page, key, quantity)
-  const button = page.getByRole('button', { name: 'Thêm vào giỏ hàng', exact: true })
-  const feedback = page.getByText('Đã thêm', { exact: true })
-    .or(page.getByRole('status')).or(cartLink(page).locator('span'))
+  const button = addButton(page)
   await button.click()
-  if (once) {
-    await expect.soft(feedback.first(), 'First click must give visual feedback').toBeVisible({ timeout: 1800 })
-    await showCart(page)
-    return
-  }
-
   // Only isolate the known first-click defect after checking actual cart state.
-  const acknowledged = await feedback.first().isVisible()
+  const acknowledged = await feedback(page).isVisible()
   await showCart(page)
   if (acknowledged || JSON.stringify(await snapshot(page)) !== JSON.stringify(before)) return
-  test.info().annotations.push({ type: 'Workaround', description:
+  test.info().annotations.push({ type: 'Setup workaround', description:
     key + ': no feedback and unchanged cart after first click. Reopening detail via SPA.' })
   await detail(page, key, quantity)
   await button.click()
-  if (!await feedback.first().isVisible() && await button.isVisible()) await button.click()
+  if (!await feedback(page).isVisible() && await button.isVisible()) await button.click()
   await showCart(page)
 }
 
@@ -100,7 +110,7 @@ export async function setup(page: Page, item: CartCase) {
   await expect(rows(page), 'Fresh guest cart').toHaveCount(0)
   let count = 0
   for (const [key, qty] of Object.entries(item.initial)) {
-    await add(page, key, qty)
+    await seedItem(page, key, qty)
     await expect(rows(page), 'Setup row count after ' + key).toHaveCount(++count)
   }
   for (const [key, qty] of Object.entries(item.initial)) {
@@ -117,15 +127,16 @@ function vnd(text: string) {
 
 export async function checkCart(page: Page, expected: ReturnType<typeof expectedCart>) {
   await expect.soft(rows(page), 'One row per distinct product').toHaveCount(expected.rowCount)
-  for (const [key, qty] of Object.entries(expected.quantities)) {
+  if (await rows(page).count() === 0) return
+  await Promise.all(Object.entries(expected.quantities).map(async ([key, qty]) => {
     const line = row(page, key)
     await expect.soft(line, product(key).name + ' must have one row').toHaveCount(1)
-    if (await line.count() !== 1) continue // Never silently pick the first duplicate.
+    if (await line.count() !== 1) return // Never silently pick the first duplicate.
     const cells = line.getByRole('cell')
     await expect.soft(cells.nth(2)).toHaveText(String(qty))
     expect.soft(vnd(await cells.nth(1).innerText())).toBe(product(key).unitPrice)
     expect.soft(vnd(await cells.nth(3).innerText())).toBe(expected.lineTotals[key])
-  }
+  }))
   if (expected.rowCount && await rows(page).count()) {
     const total = totalBlock(page).locator('span')
     await expect(total, 'Cart amount must be visible').toBeVisible()
@@ -136,6 +147,9 @@ export async function checkCart(page: Page, expected: ReturnType<typeof expected
 export const totalBlock = (page: Page) => page.locator('main').getByText(/^Tổng/)
 
 export async function remove(page: Page, key: string, confirm: boolean) {
+  await test.info().attach('Before removal', {
+    body: await page.getByRole('main').screenshot(), contentType: 'image/png',
+  })
   const target = row(page, key)
   const button = target.getByRole('button', { name: /^Xóa( sản phẩm)?$/i })
   await expect(button, 'FR-07 requires a remove control').toBeVisible()

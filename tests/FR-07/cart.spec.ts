@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { cases } from '../../data/fr-07.json'
-import { add, checkCart, expectedCart, observeReload, remove, row, setup, totalBlock } from '../../helpers/cart'
+import { addOnce, checkCart, expectedCart, observeReload, remove, row, setup, totalBlock } from '../../helpers/cart'
 
 test.use({ actionTimeout: 5000, navigationTimeout: 8000 })
 test.setTimeout(60000)
@@ -23,7 +23,8 @@ for (const item of cases) {
       case 'addOnce':
       case 'addDistinct':
       case 'addDuplicate':
-        await add(page, product!, quantity!, action === 'addOnce')
+        await test.step('Scored add: one click', () =>
+          addOnce(page, product!, quantity!, item.expected.visualFeedback === true))
         break
       case 'inspectTable':
         await expect.soft(page.getByRole('columnheader')).toHaveText(item.expected.headers!)
