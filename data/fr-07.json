@@ -1,0 +1,354 @@
+{
+  "feature": "FR-07",
+  "currency": "VND",
+  "catalog": {
+    "A": {
+      "name": "iPhone 15 Pro Max",
+      "unitPrice": 30000000
+    },
+    "B": {
+      "name": "Samsung Galaxy S24 Ultra",
+      "unitPrice": 28000000
+    }
+  },
+  "cases": [
+    {
+      "id": "FR07-UI-01",
+      "title": "Thêm A bằng đúng một lần bấm",
+      "type": "Dương",
+      "hw02": [
+        "TC_FR07_02"
+      ],
+      "initial": {},
+      "input": {
+        "action": "addOnce",
+        "product": "A",
+        "quantity": 1
+      },
+      "expected": {
+        "quantities": {
+          "A": 1
+        },
+        "rowCount": 1,
+        "lineTotals": {
+          "A": 30000000
+        },
+        "totalVnd": 30000000,
+        "visualFeedback": true
+      }
+    },
+    {
+      "id": "FR07-UI-02",
+      "title": "Biên dưới 1 và cấu trúc bảng",
+      "type": "Biên",
+      "hw02": [
+        "TC_FR07_01",
+        "TC_BVA_FR07_03"
+      ],
+      "initial": {
+        "A": 1
+      },
+      "input": {
+        "action": "inspectTable"
+      },
+      "expected": {
+        "quantities": {
+          "A": 1
+        },
+        "rowCount": 1,
+        "lineTotals": {
+          "A": 30000000
+        },
+        "totalVnd": 30000000,
+        "headers": [
+          "Sản phẩm",
+          "Đơn giá",
+          "Số lượng",
+          "Thành tiền",
+          "Thao tác"
+        ]
+      }
+    },
+    {
+      "id": "FR07-UI-03",
+      "title": "Thêm trùng A, 1 + 1",
+      "type": "Dương",
+      "hw02": [
+        "TC_FR07_03",
+        "TC_FR07_29"
+      ],
+      "initial": {
+        "A": 1
+      },
+      "input": {
+        "action": "addDuplicate",
+        "product": "A",
+        "quantity": 1
+      },
+      "expected": {
+        "quantities": {
+          "A": 2
+        },
+        "rowCount": 1,
+        "lineTotals": {
+          "A": 60000000
+        },
+        "totalVnd": 60000000
+      },
+      "hw06": "FR07-003"
+    },
+    {
+      "id": "FR07-UI-04",
+      "title": "Thêm trùng A khi đã có B",
+      "type": "Biên kết hợp",
+      "hw02": [
+        "TC_FR07_03",
+        "TC_FR07_04",
+        "TC_FR07_29"
+      ],
+      "initial": {
+        "A": 1,
+        "B": 1
+      },
+      "input": {
+        "action": "addDuplicate",
+        "product": "A",
+        "quantity": 1
+      },
+      "expected": {
+        "quantities": {
+          "A": 2,
+          "B": 1
+        },
+        "rowCount": 2,
+        "lineTotals": {
+          "A": 60000000,
+          "B": 28000000
+        },
+        "totalVnd": 88000000
+      },
+      "hw06": "FR07-006"
+    },
+    {
+      "id": "FR07-UI-05",
+      "title": "Tăng A từ 1 lên 2",
+      "type": "Biên",
+      "hw02": [
+        "TC_FR07_05",
+        "TC_BVA_FR07_04"
+      ],
+      "initial": {
+        "A": 1
+      },
+      "input": {
+        "action": "increment",
+        "product": "A"
+      },
+      "expected": {
+        "quantities": {
+          "A": 2
+        },
+        "rowCount": 1,
+        "lineTotals": {
+          "A": 60000000
+        },
+        "totalVnd": 60000000
+      }
+    },
+    {
+      "id": "FR07-UI-06",
+      "title": "Giảm A từ 2 xuống 1",
+      "type": "Biên",
+      "hw02": [
+        "TC_FR07_06",
+        "TC_BVA_FR07_03"
+      ],
+      "initial": {
+        "A": 2
+      },
+      "input": {
+        "action": "decrement",
+        "product": "A"
+      },
+      "expected": {
+        "quantities": {
+          "A": 1
+        },
+        "rowCount": 1,
+        "lineTotals": {
+          "A": 30000000
+        },
+        "totalVnd": 30000000
+      }
+    },
+    {
+      "id": "FR07-UI-07",
+      "title": "Thêm B khác A, tổng và nhãn",
+      "type": "Dương",
+      "hw02": [
+        "TC_FR07_04",
+        "TC_FR07_07",
+        "TC_FR07_08",
+        "TC_FR07_27"
+      ],
+      "initial": {
+        "A": 2
+      },
+      "input": {
+        "action": "addDistinct",
+        "product": "B",
+        "quantity": 1
+      },
+      "expected": {
+        "quantities": {
+          "A": 2,
+          "B": 1
+        },
+        "rowCount": 2,
+        "lineTotals": {
+          "A": 60000000,
+          "B": 28000000
+        },
+        "totalVnd": 88000000,
+        "totalLabel": "Tổng cộng"
+      },
+      "observation": {
+        "action": "reload",
+        "scored": false
+      }
+    },
+    {
+      "id": "FR07-UI-08",
+      "title": "Xác nhận xóa A, giữ B",
+      "type": "Dương",
+      "hw02": [
+        "TC_FR07_09"
+      ],
+      "initial": {
+        "A": 1,
+        "B": 1
+      },
+      "input": {
+        "action": "confirmRemove",
+        "product": "A"
+      },
+      "expected": {
+        "quantities": {
+          "B": 1
+        },
+        "rowCount": 1,
+        "lineTotals": {
+          "B": 28000000
+        },
+        "totalVnd": 28000000,
+        "confirmationRequired": true
+      }
+    },
+    {
+      "id": "FR07-UI-09",
+      "title": "Hủy xóa A",
+      "type": "Âm",
+      "hw02": [
+        "TC_FR07_10"
+      ],
+      "initial": {
+        "A": 1,
+        "B": 1
+      },
+      "input": {
+        "action": "cancelRemove",
+        "product": "A"
+      },
+      "expected": {
+        "quantities": {
+          "A": 1,
+          "B": 1
+        },
+        "rowCount": 2,
+        "lineTotals": {
+          "A": 30000000,
+          "B": 28000000
+        },
+        "totalVnd": 58000000,
+        "confirmationRequired": true
+      }
+    },
+    {
+      "id": "FR07-UI-10",
+      "title": "Xóa sản phẩm cuối",
+      "type": "Biên",
+      "hw02": [
+        "TC_FR07_11",
+        "TC_FR07_32"
+      ],
+      "initial": {
+        "A": 1
+      },
+      "input": {
+        "action": "confirmRemove",
+        "product": "A"
+      },
+      "expected": {
+        "quantities": {},
+        "rowCount": 0,
+        "lineTotals": {},
+        "totalVnd": 0,
+        "confirmationRequired": true,
+        "illustration": true,
+        "emptyMessage": true
+      }
+    },
+    {
+      "id": "FR07-UI-11",
+      "title": "Giỏ mới và tiếp tục mua sắm",
+      "type": "Biên",
+      "hw02": [
+        "TC_FR07_12",
+        "TC_FR07_14",
+        "TC_FR07_32"
+      ],
+      "initial": {},
+      "input": {
+        "action": "continueShopping"
+      },
+      "expected": {
+        "quantities": {},
+        "rowCount": 0,
+        "lineTotals": {},
+        "totalVnd": 0,
+        "illustration": true,
+        "emptyMessage": true,
+        "link": "Tiếp tục mua sắm",
+        "destination": "/"
+      }
+    },
+    {
+      "id": "FR07-UI-12",
+      "title": "Thêm trùng A, 2 + 3",
+      "type": "Dương",
+      "hw02": [
+        "TC_FR07_03",
+        "TC_FR07_29"
+      ],
+      "initial": {
+        "A": 2
+      },
+      "input": {
+        "action": "addDuplicate",
+        "product": "A",
+        "quantity": 3
+      },
+      "expected": {
+        "quantities": {
+          "A": 5
+        },
+        "rowCount": 1,
+        "lineTotals": {
+          "A": 150000000
+        },
+        "totalVnd": 150000000
+      },
+      "hw06": "FR07-004"
+    }
+  ]
+}
