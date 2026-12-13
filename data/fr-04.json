@@ -1,0 +1,281 @@
+{
+  "feature": "FR-04",
+  "path": "/profile",
+  "baseline": {
+    "name": "Trần Minh An",
+    "phone": "0987654321",
+    "shipping_address": "12 Đường Mẫu, Quận 3"
+  },
+  "cases": [
+    {
+      "id": "FR04-UI-01",
+      "title": "Cập nhật cả ba trường, 10 số",
+      "type": "Biên hợp lệ",
+      "hw02": [
+        "TC_FR04_01",
+        "TC_FR04_22",
+        "TC_BVA_FR04_01"
+      ],
+      "session": "user",
+      "action": "submit",
+      "input": {
+        "name": "Nguyễn Văn A",
+        "phone": "0912345678",
+        "shipping_address": "123 Đường Lê Lợi, Q.1"
+      },
+      "expected": {
+        "outcome": "save",
+        "afterReload": {
+          "name": "Nguyễn Văn A",
+          "phone": "0912345678",
+          "shipping_address": "123 Đường Lê Lợi, Q.1"
+        },
+        "emailUnchanged": true
+      }
+    },
+    {
+      "id": "FR04-UI-02",
+      "title": "Cập nhật cả ba trường, 11 số",
+      "type": "Biên hợp lệ",
+      "hw02": [
+        "TC_FR04_02",
+        "TC_FR04_22",
+        "TC_BVA_FR04_03"
+      ],
+      "session": "user",
+      "action": "submit",
+      "input": {
+        "name": "Nguyễn Văn A",
+        "phone": "01234567890",
+        "shipping_address": "123 Đường Lê Lợi, Q.1"
+      },
+      "expected": {
+        "outcome": "save",
+        "afterReload": {
+          "name": "Nguyễn Văn A",
+          "phone": "01234567890",
+          "shipping_address": "123 Đường Lê Lợi, Q.1"
+        },
+        "emailUnchanged": true
+      }
+    },
+    {
+      "id": "FR04-UI-03",
+      "title": "Dưới min, 9 số",
+      "type": "Biên âm",
+      "hw02": [
+        "TC_FR04_03",
+        "TC_BVA_FR04_02"
+      ],
+      "session": "user",
+      "action": "submit",
+      "input": {
+        "phone": "091234567"
+      },
+      "expected": {
+        "outcome": "reject",
+        "afterReload": {
+          "name": "Trần Minh An",
+          "phone": "0987654321",
+          "shipping_address": "12 Đường Mẫu, Quận 3"
+        },
+        "emailUnchanged": true
+      },
+      "hw06": "FR04-001"
+    },
+    {
+      "id": "FR04-UI-04",
+      "title": "Trên max, 12 số",
+      "type": "Biên âm",
+      "hw02": [
+        "TC_FR04_04",
+        "TC_BVA_FR04_04a"
+      ],
+      "session": "user",
+      "action": "submit",
+      "input": {
+        "phone": "091234567890"
+      },
+      "expected": {
+        "outcome": "reject",
+        "afterReload": {
+          "name": "Trần Minh An",
+          "phone": "0987654321",
+          "shipping_address": "12 Đường Mẫu, Quận 3"
+        },
+        "emailUnchanged": true
+      },
+      "hw06": "FR04-004"
+    },
+    {
+      "id": "FR04-UI-05",
+      "title": "10 số thiếu tiền tố 0",
+      "type": "Âm",
+      "hw02": [
+        "TC_FR04_05"
+      ],
+      "session": "user",
+      "action": "submit",
+      "input": {
+        "phone": "1912345678"
+      },
+      "expected": {
+        "outcome": "reject",
+        "afterReload": {
+          "name": "Trần Minh An",
+          "phone": "0987654321",
+          "shipping_address": "12 Đường Mẫu, Quận 3"
+        },
+        "emailUnchanged": true
+      },
+      "hw06": "FR04-005"
+    },
+    {
+      "id": "FR04-UI-06",
+      "title": "Chứa một chữ cái",
+      "type": "Âm",
+      "hw02": [
+        "TC_FR04_06",
+        "TC_BVA_FR04_13"
+      ],
+      "session": "user",
+      "action": "submit",
+      "input": {
+        "phone": "09123A5678"
+      },
+      "expected": {
+        "outcome": "reject",
+        "afterReload": {
+          "name": "Trần Minh An",
+          "phone": "0987654321",
+          "shipping_address": "12 Đường Mẫu, Quận 3"
+        },
+        "emailUnchanged": true
+      },
+      "hw06": "FR04-006"
+    },
+    {
+      "id": "FR04-UI-07",
+      "title": "Chứa dấu gạch ngang",
+      "type": "Âm",
+      "hw02": [
+        "TC_FR04_07"
+      ],
+      "session": "user",
+      "action": "submit",
+      "input": {
+        "phone": "0912-345678"
+      },
+      "expected": {
+        "outcome": "reject",
+        "afterReload": {
+          "name": "Trần Minh An",
+          "phone": "0987654321",
+          "shipping_address": "12 Đường Mẫu, Quận 3"
+        },
+        "emailUnchanged": true
+      },
+      "hw06": "FR04-007"
+    },
+    {
+      "id": "FR04-UI-08",
+      "title": "Khách mở /profile",
+      "type": "Âm",
+      "hw02": [
+        "TC_FR04_10"
+      ],
+      "session": "guest",
+      "action": "inspect",
+      "input": {},
+      "expected": {
+        "outcome": "loginRequired",
+        "canUpdate": false
+      }
+    },
+    {
+      "id": "FR04-UI-09",
+      "title": "Kiểm tra quyền sửa email",
+      "type": "Âm",
+      "hw02": [
+        "TC_FR04_13a"
+      ],
+      "session": "user",
+      "action": "inspect",
+      "input": {},
+      "expected": {
+        "outcome": "emailLocked",
+        "editable": false,
+        "emailSource": "authenticatedUser"
+      }
+    },
+    {
+      "id": "FR04-UI-10",
+      "title": "Chỉ đổi họ tên",
+      "type": "Dương",
+      "hw02": [
+        "TC_FR04_23",
+        "TC_FR04_01"
+      ],
+      "session": "user",
+      "action": "submit",
+      "input": {
+        "name": "Đỗ Thị Ánh"
+      },
+      "expected": {
+        "outcome": "save",
+        "afterReload": {
+          "name": "Đỗ Thị Ánh",
+          "phone": "0987654321",
+          "shipping_address": "12 Đường Mẫu, Quận 3"
+        },
+        "emailUnchanged": true
+      }
+    },
+    {
+      "id": "FR04-UI-11",
+      "title": "Chỉ đổi địa chỉ",
+      "type": "Dương",
+      "hw02": [
+        "TC_FR04_23",
+        "TC_FR04_01"
+      ],
+      "session": "user",
+      "action": "submit",
+      "input": {
+        "shipping_address": "45 Nguyễn Huệ, Quận 1"
+      },
+      "expected": {
+        "outcome": "save",
+        "afterReload": {
+          "name": "Trần Minh An",
+          "phone": "0987654321",
+          "shipping_address": "45 Nguyễn Huệ, Quận 1"
+        },
+        "emailUnchanged": true
+      }
+    },
+    {
+      "id": "FR04-UI-12",
+      "title": "Chỉ đổi điện thoại",
+      "type": "Dương",
+      "hw02": [
+        "TC_FR04_23",
+        "TC_FR04_22"
+      ],
+      "session": "user",
+      "action": "submit",
+      "input": {
+        "phone": "0901234567"
+      },
+      "expected": {
+        "outcome": "save",
+        "afterReload": {
+          "name": "Trần Minh An",
+          "phone": "0901234567",
+          "shipping_address": "12 Đường Mẫu, Quận 3"
+        },
+        "emailUnchanged": true
+      }
+    }
+  ]
+}

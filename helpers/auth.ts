@@ -1,14 +1,14 @@
 import { expect, type Page } from '@playwright/test'
 
-function credentials(role: 'USER' | 'ADMIN') {
+export function credentials(role: 'USER' | 'ADMIN') {
   const email = process.env[role + '_EMAIL']
   const password = process.env[role + '_PASSWORD']
   if (!email || !password) throw Error('Missing ' + role + ' credentials in .env')
   return { email, password }
 }
 
-export async function loginUser(page: Page) {
-  const { email, password } = credentials('USER')
+export async function loginUser(page: Page, account = credentials('USER')) {
+  const { email, password } = account
   await page.goto('/login')
   // Labels have no for/id and both inputs are text fields.
   const form = page.locator('form')
