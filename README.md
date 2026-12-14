@@ -34,3 +34,22 @@ npm test
 ~~~
 
 Có thể dùng npm run test:fr-04 -- chromium để chạy riêng. Runner tiếp tục sau FAIL, trả mã thoát 1 khi có lỗi. Kiểm tra annotation BLOCKED ở nhóm skipped. Không chia sẻ log hoặc report thô có thông tin phiên.
+
+## GitHub Issues · KTPM2026/HW04
+
+10 Issue mới và 2 bình luận bổ sung bằng chứng. FR16-03 chờ làm rõ quy định header.
+
+| Mã | GitHub | Nội dung |
+| --- | --- | --- |
+| FR04-01 + FR04-02 | [#39](https://github.com/KTPM2026/HW04/issues/39) | Sai regex điện thoại chặn số hợp lệ và lưu số thiếu tiền tố 0 |
+| FR07-01 | [#1](https://github.com/KTPM2026/HW04/issues/1#issuecomment-7686311950) (bổ sung) | Lần bấm đầu trên trang chi tiết không thêm hàng |
+| FR07-02 | [#40](https://github.com/KTPM2026/HW04/issues/40) | Tiêu đề cột đơn giá sai đặc tả |
+| FR07-03 | [#3](https://github.com/KTPM2026/HW04/issues/3#issuecomment-7686314840) (bổ sung) | Thêm trùng thành công tạo dòng mới |
+| FR07-04 | [#41](https://github.com/KTPM2026/HW04/issues/41) | Không có nút tăng và giảm số lượng |
+| FR07-05 | [#42](https://github.com/KTPM2026/HW04/issues/42) | Nhãn tổng tiền không đúng |
+| FR07-06 | [#43](https://github.com/KTPM2026/HW04/issues/43) | Xóa ngay khi chưa xác nhận |
+| FR07-07 | [#44](https://github.com/KTPM2026/HW04/issues/44) | Giỏ trống thiếu hình minh họa |
+| FR16-01 | [#45](https://github.com/KTPM2026/HW04/issues/45) | Sai cột khi mô tả có dấu phẩy trong nháy kép |
+| FR16-02 | [#46](https://github.com/KTPM2026/HW04/issues/46) | Backend lưu giá 0, âm và không phải số |
+| FR16-04 | [#47](https://github.com/KTPM2026/HW04/issues/47) | Cho phép import file .txt |
+| FR16-05 | [#48](https://github.com/KTPM2026/HW04/issues/48) | Không rollback batch khi một dòng thiếu tên |
